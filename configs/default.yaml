@@ -7,12 +7,12 @@ study_area:
 
 data:
   processed_dir: data/processed
-  patch_size: 128
-  input_channels: 9       # update to match your stacked bands/indices
+  patch_size: 64
+  input_channels: 10       # update to match your stacked bands/indices
   target_channels: 1
 
 split:
-  block_size: 8           # block edge length in patch-grid units
+  block_size: 4           # block edge length in patch-grid units
   n_folds: 5
   val_fold: 0
 
