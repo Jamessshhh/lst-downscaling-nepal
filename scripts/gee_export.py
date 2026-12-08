@@ -1,23 +1,23 @@
 """Export date-matched Sentinel-2 + Landsat 8/9 stacks for the Kathmandu Valley (Google Earth Engine).
 
-Run from the project root, in Colab after ee.Authenticate():
-    python scripts/gee_export.py
-Set DRY_RUN = False to actually start the Drive exports.
+Run from the project root, after ee.Authenticate() in the same Colab session:
+    python scripts/gee_export.py --start 2022-12-01 --end 2023-02-28 --max-scenes 3 \
+        --existing /content/drive/MyDrive/lst_nepal_raw
+Nothing is exported unless you add --export (without it, it only lists scenes).
 
 Exported band order (11 bands, float32, nodata = -9999):
     B2, B3, B4, B8, B11, B12, NDVI, NDBI, MNDWI, elevation, LST_K
 The first 10 are model inputs; the last (LST_K, Kelvin) is the target.
 """
+import argparse
+import os
+
 import ee
 
 PROJECT = "uhi-research-2025"
 BBOX = [85.20, 27.55, 85.55, 27.85]   # west, south, east, north
-START, END = "2022-11-01", "2023-03-31"
 MAX_DAY_GAP = 2        # max days between Landsat and Sentinel-2 scenes
-MAX_CLOUD = 20         # scene-level cloud % filter
 MIN_VALID = 0.70       # min fraction of the area with cloud-free LST
-MAX_SCENES = 6         # keep small at first (each export is hundreds of MB)
-DRY_RUN = False
 DRIVE_FOLDER = "lst_nepal_raw"
 CRS = "EPSG:32645"     # UTM zone 45N (Kathmandu)
 
@@ -46,16 +46,18 @@ def add_indices(img):
     return img.addBands([ndvi, ndbi, mndwi])
 
 
-def main():
+def main(a):
     ee.Initialize(project=PROJECT)
     aoi = ee.Geometry.Rectangle(BBOX)
+    existing = os.listdir(a.existing) if a.existing and os.path.isdir(a.existing) else []
+    print(f"{len(existing)} files already in {a.existing}" if a.existing else "no --existing folder given")
 
     landsat = (
         ee.ImageCollection("LANDSAT/LC08/C02/T1_L2")
         .merge(ee.ImageCollection("LANDSAT/LC09/C02/T1_L2"))
         .filterBounds(aoi)
-        .filterDate(START, END)
-        .filter(ee.Filter.lt("CLOUD_COVER", MAX_CLOUD))
+        .filterDate(a.start, a.end)
+        .filter(ee.Filter.lt("CLOUD_COVER", a.max_cloud))
         .sort("system:time_start")
     )
     s2 = (
@@ -70,12 +72,15 @@ def main():
         .get("list")
         .getInfo()
     )
-    print(f"{len(rows)} Landsat candidates between {START} and {END}\n")
+    print(f"{len(rows)} Landsat candidates between {a.start} and {a.end} (cloud < {a.max_cloud}%)\n")
 
     selected = []
     for idx, t in rows:
         t0 = ee.Date(t)
         date = t0.format("YYYY-MM-dd").getInfo()
+        if any(idx in f for f in existing):
+            print(f"{date}  {idx}  already exported -> skip")
+            continue
         win = s2.filterDate(t0.advance(-MAX_DAY_GAP, "day"), t0.advance(MAX_DAY_GAP + 1, "day"))
         n_s2 = win.size().getInfo()
         if n_s2 == 0:
@@ -89,13 +94,15 @@ def main():
         if keep:
             selected.append((idx, date, win, lst))
 
-        if len(selected) > MAX_SCENES:
-            step = (len(selected) - 1) / (MAX_SCENES - 1)
-            selected = [selected[round(i * step)] for i in range(MAX_SCENES)]
-    print(f"\n{len(selected)} scene pair(s) selected")
+    if len(selected) > a.max_scenes:      # spread the picks evenly across the window
+        step = (len(selected) - 1) / max(a.max_scenes - 1, 1)
+        selected = [selected[round(i * step)] for i in range(a.max_scenes)]
+    print(f"\n{len(selected)} scene(s) selected:")
+    for idx, date, _, _ in selected:
+        print(f"  {date}  {idx}")
 
-    if DRY_RUN:
-        print("DRY_RUN is True, nothing exported. Set DRY_RUN = False to export.")
+    if not a.export:
+        print("\nDry run, nothing exported. Add --export to start the exports.")
         return
 
     for idx, date, win, lst in selected:
@@ -117,4 +124,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--start", required=True, help="e.g. 2022-12-01")
+    ap.add_argument("--end", required=True, help="e.g. 2023-02-28")
+    ap.add_argument("--max-scenes", type=int, default=3)
+    ap.add_argument("--max-cloud", type=int, default=20, help="scene-level cloud %% filter")
+    ap.add_argument("--existing", default=None, help="Drive folder with already exported tifs (to skip them)")
+    ap.add_argument("--export", action="store_true", help="actually start the exports")
+    main(ap.parse_args())
