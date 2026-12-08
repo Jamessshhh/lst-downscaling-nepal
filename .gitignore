@@ -1,0 +1,23 @@
+# data and outputs (keep folders, ignore contents)
+data/raw/*
+data/interim/*
+data/processed/*
+outputs/*
+!**/.gitkeep
+
+# python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+*.egg-info/
+
+# experiment tracking / secrets
+wandb/
+runs/
+.env
+*.pt
+*.pth
+*.tif
+*.npz
+.DS_Store

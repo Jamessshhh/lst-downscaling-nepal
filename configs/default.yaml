@@ -1,0 +1,31 @@
+seed: 42
+device: auto            # auto | cuda | mps | cpu
+
+study_area:
+  name: kathmandu_valley
+  bbox: [85.20, 27.55, 85.55, 27.85]   # west, south, east, north (rough)
+
+data:
+  processed_dir: data/processed
+  patch_size: 128
+  input_channels: 9       # update to match your stacked bands/indices
+  target_channels: 1
+
+split:
+  block_size: 8           # block edge length in patch-grid units
+  n_folds: 5
+  val_fold: 0
+
+model:
+  name: unet
+  base_channels: 32
+  depth: 3
+
+train:
+  epochs: 50
+  batch_size: 16
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  num_workers: 0          # 0 is safest on macOS
+  checkpoint_dir: outputs/checkpoints
+  resume: true
