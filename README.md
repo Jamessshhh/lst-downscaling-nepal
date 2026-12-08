@@ -11,8 +11,9 @@ Validation: one spatially blocked fold (fold 0), 30 m scale, 6 winter scenes (No
 | Model | RMSE (K) | R² | Notes |
 |---|---|---|---|
 | Mean predictor | 4.62 | 0.00 | reference |
-| Random Forest | 2.58 | 0.69 | pixel-wise, 300k training pixels, untuned |
-| U-Net | 1.86 | 0.84 | base 16 channels, 5 epochs on CPU |
+| Random Forest (pixel-only) | 2.58 | 0.69 | 300k training pixels, untuned |
+| Random Forest (+ context) | 2.07 | 0.80 | adds 3x3, 9x9, 21x21 local means (90 m to 630 m) |
+| U-Net | 1.86 | 0.84 | base 16 channels, 5 epochs on CPU, preliminary |
 | TsHARP | - | - | to do |
 | Foundation-model encoder | - | - | to do |
 
