@@ -17,7 +17,7 @@ MAX_DAY_GAP = 2        # max days between Landsat and Sentinel-2 scenes
 MAX_CLOUD = 20         # scene-level cloud % filter
 MIN_VALID = 0.70       # min fraction of the area with cloud-free LST
 MAX_SCENES = 6         # keep small at first (each export is hundreds of MB)
-DRY_RUN = True
+DRY_RUN = False
 DRIVE_FOLDER = "lst_nepal_raw"
 CRS = "EPSG:32645"     # UTM zone 45N (Kathmandu)
 
