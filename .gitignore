@@ -20,4 +20,4 @@ runs/
 *.pth
 *.tif
 *.npz
-.DS_Store
+.DS_Storeconfigs/smoke*.yaml
