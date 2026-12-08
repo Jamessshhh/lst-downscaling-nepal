@@ -5,13 +5,16 @@ A leakage-aware benchmark of deep learning models that downscale Landsat 8/9 lan
 ## Research question
 Can a deep learning model downscale Landsat LST to 10 m using Sentinel-2 more accurately than TsHARP and a Random Forest baseline, when tested on areas and seasons it has never seen?
 
-## Results (to be filled in)
+## Results (preliminary)
+Validation: one spatially blocked fold (fold 0), 30 m scale, 6 winter scenes (Nov 2022, Mar 2023).
+
 | Model | RMSE (K) | R² | Notes |
 |---|---|---|---|
-| TsHARP | - | - | classical baseline |
-| Random Forest | - | - | pixel-wise baseline |
-| U-Net | - | - | |
-| Foundation-model encoder | - | - | Prithvi / Clay |
+| Mean predictor | 4.62 | 0.00 | reference |
+| Random Forest | 2.58 | 0.69 | pixel-wise, 300k training pixels, untuned |
+| U-Net | 1.86 | 0.84 | base 16 channels, 5 epochs on CPU |
+| TsHARP | - | - | to do |
+| Foundation-model encoder | - | - | to do |
 
 All results use spatially blocked cross-validation plus season hold-out.
 
