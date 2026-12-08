@@ -89,7 +89,9 @@ def main():
         if keep:
             selected.append((idx, date, win, lst))
 
-    selected = selected[:MAX_SCENES]
+        if len(selected) > MAX_SCENES:
+            step = (len(selected) - 1) / (MAX_SCENES - 1)
+            selected = [selected[round(i * step)] for i in range(MAX_SCENES)]
     print(f"\n{len(selected)} scene pair(s) selected")
 
     if DRY_RUN:
