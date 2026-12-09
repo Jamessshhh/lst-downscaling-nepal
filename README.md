@@ -10,15 +10,18 @@ Setup: 12 Kathmandu scenes (Nov 2022 to May 2023), 30 m grid. Input: Sentinel-2 
 DEM and a coarse (240 m) LST; target: fine LST minus coarse LST. Validation: one spatially blocked
 fold (fold 0). U-Net numbers are from the final training epoch, not the best epoch.
 
-| Model | RMSE (K) | R² | Notes |
-|---|---|---|---|
-| Coarse LST as-is (blocky) | 1.062 | 0.00 | do-nothing reference |
-| Bilinear upsampling | 0.933 | 0.23 | no training |
-| Bicubic upsampling | 0.815 | 0.41 | no training, the interpolation bar |
-| Random Forest (pixel-only) | 0.936 | 0.22 | 300k training pixels |
-| Random Forest (+ context) | 0.814 | 0.41 | local means at 90 m, 270 m, 630 m |
-| U-Net, coarse LST only | 0.822 | 0.40 | ablation: no optical inputs |
-| **U-Net, all inputs** | **0.414** | **0.85** | 60 epochs, cosine LR, flip/rotate augmentation |
+### Season hold-out (train on 9 winter scenes, test on Apr-May scenes in a held-out area)
+
+| Model | RMSE (K) | R² |
+|---|---|---|
+| Coarse LST as-is | 0.973 | 0.00 |
+| Bilinear upsampling | 0.862 | 0.22 |
+| Bicubic upsampling | 0.754 | 0.40 |
+| Random Forest (pixel-only) | 1.435 | -1.17 |
+| Random Forest (+ context) | 0.939 | 0.07 |
+| **U-Net, all inputs** | **0.437** | **0.80** |
+
+Validation is about 155 patches from one spatial fold (3 test scenes), so treat small differences as noise.
 
 R² is computed on the residual (within-coarse-pixel detail), so it is not comparable with R² on raw LST.
 
