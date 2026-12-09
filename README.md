@@ -20,6 +20,7 @@ fold (fold 0). U-Net numbers are from the final training epoch, not the best epo
 | Random Forest (pixel-only) | 1.435 | -1.17 |
 | Random Forest (+ context) | 0.939 | 0.07 |
 | **U-Net, all inputs** | **0.437** | **0.80** |
+| U-Net, no elevation | 0.417 | 0.85 | ablation: Sentinel-2 bands and indices plus coarse LST, no DEM |
 
 Validation is about 155 patches from one spatial fold (3 test scenes), so treat small differences as noise.
 
