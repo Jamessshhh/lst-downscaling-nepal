@@ -22,6 +22,8 @@ class PatchDataset(Dataset):
         return self.x[i], self.y[i]
 
 
-def load_patches(processed_dir: str | Path, name: str = "patches.npz"):
+def load_patches(processed_dir: str | Path, name: str = "patches.npz", with_dates: bool = False):
     d = np.load(Path(processed_dir) / name)
+    if with_dates:
+        return d["x"], d["y"], d["coords"], d["dates"]
     return d["x"], d["y"], d["coords"]

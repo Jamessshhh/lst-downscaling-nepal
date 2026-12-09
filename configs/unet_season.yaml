@@ -1,0 +1,31 @@
+seed: 42
+device: auto            # auto | cuda | mps | cpu
+
+data:
+  processed_dir: data/processed
+  patch_size: 64
+  input_channels: 10
+  target_channels: 1
+
+split:
+  mode: season_spatial            # spatial | temporal
+  test_after: 20230401
+  block_size: 4
+  n_folds: 5
+  val_fold: 0
+
+model:
+  name: unet
+  base_channels: 32
+  depth: 3
+
+train:
+  epochs: 60
+  batch_size: 16
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  cosine_lr: true
+  augment: true
+  num_workers: 0
+  checkpoint_dir: outputs/checkpoints_unet_season
+  resume: true

@@ -12,6 +12,8 @@ data:
   target_channels: 1
 
 split:
+  mode: spatial            # spatial | temporal
+  test_after: 20230401
   block_size: 4           # block edge length in patch-grid units
   n_folds: 5
   val_fold: 0

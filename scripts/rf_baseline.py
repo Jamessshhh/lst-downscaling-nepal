@@ -15,7 +15,7 @@ from scipy.ndimage import uniform_filter
 from sklearn.ensemble import RandomForestRegressor
 
 from lst_downscale.data.dataset import load_patches
-from lst_downscale.data.splits import spatial_block_folds
+from lst_downscale.data.splits import make_masks
 from lst_downscale.eval.metrics import r2, rmse
 from lst_downscale.utils import load_config
 
@@ -43,11 +43,11 @@ def fit_eval(name, xtr, ytr, xva, yva, idx, seed):
 
 def main(config_path, n_train=300_000, seed=42):
     cfg = load_config(config_path)
-    x, y, coords = load_patches(cfg["data"]["processed_dir"])
-    folds = spatial_block_folds(coords, cfg["split"]["block_size"], cfg["split"]["n_folds"], cfg["seed"])
-    val = folds == cfg["split"]["val_fold"]
-    x_tr, x_va = x[~val], x[val]
-    ytr, yva = y[~val].reshape(-1), y[val].reshape(-1)
+    x, y, coords, dates = load_patches(cfg["data"]["processed_dir"], with_dates=True)
+    train_mask, val_mask = make_masks(coords, dates, cfg["split"], cfg["seed"])
+    print("split mode:", cfg["split"].get("mode", "spatial"))
+    x_tr, x_va = x[train_mask], x[val_mask]
+    ytr, yva = y[train_mask].reshape(-1), y[val_mask].reshape(-1)
 
     rng = np.random.default_rng(seed)
     idx = rng.choice(len(ytr), size=min(n_train, len(ytr)), replace=False)

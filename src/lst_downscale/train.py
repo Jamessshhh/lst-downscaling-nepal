@@ -12,7 +12,7 @@ from torch.utils.data import DataLoader
 from tqdm import tqdm
 
 from .data.dataset import PatchDataset, load_patches
-from .data.splits import spatial_block_folds
+from .data.splits import make_masks
 from .eval.metrics import r2, rmse
 from .models import UNet
 from .utils import get_device, load_config, set_seed
@@ -36,10 +36,10 @@ def main(config_path: str) -> None:
     device = get_device(cfg["device"])
     print(f"device: {device}")
 
-    x, y, coords = load_patches(cfg["data"]["processed_dir"])
-    folds = spatial_block_folds(coords, cfg["split"]["block_size"], cfg["split"]["n_folds"], cfg["seed"])
-    val_mask = folds == cfg["split"]["val_fold"]
-    train_ds = PatchDataset(x[~val_mask], y[~val_mask])
+    x, y, coords, dates = load_patches(cfg["data"]["processed_dir"], with_dates=True)
+    train_mask, val_mask = make_masks(coords, dates, cfg["split"], cfg["seed"])
+    print(f"split mode: {cfg['split'].get('mode', 'spatial')}")
+    train_ds = PatchDataset(x[train_mask], y[train_mask])
     val_ds = PatchDataset(x[val_mask], y[val_mask])
     print(f"train patches: {len(train_ds)} | val patches: {len(val_ds)}")
 
