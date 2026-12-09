@@ -6,18 +6,21 @@ A leakage-aware benchmark of deep learning models that downscale Landsat 8/9 lan
 Can a deep learning model downscale Landsat LST to 10 m using Sentinel-2 more accurately than TsHARP and a Random Forest baseline, when tested on areas and seasons it has never seen?
 
 ## Results (preliminary)
-Validation: one spatially blocked fold (fold 0), 30 m scale, 6 winter scenes (Nov 2022, Mar 2023).
-Reported numbers are from the final training epoch, not the best epoch.
+Setup: 12 Kathmandu scenes (Nov 2022 to May 2023), 30 m grid. Input: Sentinel-2 bands and indices,
+DEM and a coarse (240 m) LST; target: fine LST minus coarse LST. Validation: one spatially blocked
+fold (fold 0). U-Net numbers are from the final training epoch, not the best epoch.
 
 | Model | RMSE (K) | R² | Notes |
 |---|---|---|---|
-| Mean predictor | 4.62 | 0.00 | reference |
-| Random Forest (pixel-only) | 2.58 | 0.69 | 300k training pixels, untuned |
-| Random Forest (+ context) | 2.07 | 0.80 | adds 3x3, 9x9, 21x21 local means (90 m to 630 m) |
-| U-Net (5 epochs, base 16) | 1.86 | 0.84 | short CPU run, for reference |
-| U-Net (100 epochs, base 32) | 1.47 | 0.90 | cosine LR, flip/rotate augmentation |
-| TsHARP | - | - | to do |
-| Foundation-model encoder | - | - | to do |
+| Coarse LST as-is (blocky) | 1.062 | 0.00 | do-nothing reference |
+| Bilinear upsampling | 0.933 | 0.23 | no training |
+| Bicubic upsampling | 0.815 | 0.41 | no training, the interpolation bar |
+| Random Forest (pixel-only) | 0.936 | 0.22 | 300k training pixels |
+| Random Forest (+ context) | 0.814 | 0.41 | local means at 90 m, 270 m, 630 m |
+| U-Net, coarse LST only | 0.822 | 0.40 | ablation: no optical inputs |
+| **U-Net, all inputs** | **0.414** | **0.85** | 60 epochs, cosine LR, flip/rotate augmentation |
+
+R² is computed on the residual (within-coarse-pixel detail), so it is not comparable with R² on raw LST.
 
 All results use spatially blocked cross-validation plus season hold-out.
 

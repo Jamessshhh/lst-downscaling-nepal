@@ -37,6 +37,8 @@ def main(config_path: str) -> None:
     print(f"device: {device}")
 
     x, y, coords, dates = load_patches(cfg["data"]["processed_dir"], with_dates=True)
+    if cfg["data"].get("channels"):
+        x = x[:, cfg["data"]["channels"]]
     train_mask, val_mask = make_masks(coords, dates, cfg["split"], cfg["seed"])
     print(f"split mode: {cfg['split'].get('mode', 'spatial')}")
     train_ds = PatchDataset(x[train_mask], y[train_mask])
