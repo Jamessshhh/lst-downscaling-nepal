@@ -8,7 +8,7 @@ study_area:
 data:
   processed_dir: data/processed
   patch_size: 64
-  input_channels: 10       # update to match your stacked bands/indices
+  input_channels: 11       # update to match your stacked bands/indices
   target_channels: 1
 
 split:

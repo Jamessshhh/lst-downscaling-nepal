@@ -4,7 +4,7 @@ device: auto            # auto | cuda | mps | cpu
 data:
   processed_dir: data/processed
   patch_size: 64
-  input_channels: 10
+  input_channels: 11
   target_channels: 1
 
 split:
