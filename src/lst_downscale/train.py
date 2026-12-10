@@ -73,6 +73,7 @@ def main(config_path: str) -> None:
     if not log_path.exists():
         with open(log_path, "w", newline="") as f:
             csv.writer(f).writerow(["epoch", "train_loss", "val_rmse", "val_r2", "lr"])
+            v_rmse = v_r2 = float("nan")
 
     for epoch in range(start_epoch, t["epochs"]):
         model.train()
