@@ -28,6 +28,16 @@ R² is computed on the residual (within-coarse-pixel detail), so it is not compa
 
 All results use spatially blocked cross-validation plus season hold-out.
 
+### 5-fold spatial cross-validation (final epoch of each run)
+
+| Model | RMSE (K) mean ± std | R² mean ± std |
+|---|---|---|
+| Coarse LST as-is | 0.954 ± 0.076 | 0.00 |
+| Bicubic upsampling | 0.737 ± 0.063 | 0.40 ± 0.02 |
+| **U-Net, all inputs** | **0.398 ± 0.019** | **0.83 ± 0.02** |
+
+The U-Net beats bicubic interpolation in 5 of 5 folds (43 to 49% lower RMSE per fold).
+
 ## Quickstart
 ```bash
 conda env create -f environment.yml
