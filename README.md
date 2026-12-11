@@ -54,6 +54,13 @@ Blurring NDVI to ~100 m (Gaussian, sigma = 1.5 px, not tuned) removes the mismat
 | Bicubic upsampling | 0.737 ± 0.063 | 0.754 |
 | **U-Net, all inputs** | **0.398 ± 0.019** | **0.437** |
 
+![Held-out examples](docs/figures/downscaling_examples.png)
+
+*Held-out 64x64 patches (30 m grid, about 1.9 km wide) from the 20 April 2023 scene, in areas never
+used for training. Rows are chosen by a fixed rule (50th, 90th and 10th percentile of U-Net error),
+not by eye. These patches are harder for bicubic interpolation than the validation fold on average,
+so use the cross-validated table above, not these ratios, for performance claims.*
+
 ## Quickstart
 ```bash
 conda env create -f environment.yml
