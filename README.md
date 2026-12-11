@@ -38,6 +38,22 @@ All results use spatially blocked cross-validation plus season hold-out.
 
 The U-Net beats bicubic interpolation in 5 of 5 folds (43 to 49% lower RMSE per fold).
 
+### Classical baseline: TsHARP
+
+TsHARP (thermal sharpening with NDVI) is run per scene: coarse LST is regressed on fractional
+vegetation cover, the fit is applied at the fine scale, and the coarse residual is added back.
+Applied as published it is worse than doing nothing, because the 30 m Landsat LST target is
+resampled from ~100 m thermal data and contains far less fine-scale variation than NDVI at 30 m.
+Blurring NDVI to ~100 m (Gaussian, sigma = 1.5 px, not tuned) removes the mismatch.
+
+| Method | 5-fold RMSE (K) | Season test RMSE (K) |
+|---|---|---|
+| TsHARP, textbook (NDVI at 30 m) | 1.538 ± 0.047 | 1.554 |
+| TsHARP, NDVI blurred to ~100 m | 0.883 ± 0.036 | 0.818 |
+| TsHARP, blurred NDVI + bicubic residual | 0.734 ± 0.032 | 0.689 |
+| Bicubic upsampling | 0.737 ± 0.063 | 0.754 |
+| **U-Net, all inputs** | **0.398 ± 0.019** | **0.437** |
+
 ## Quickstart
 ```bash
 conda env create -f environment.yml
